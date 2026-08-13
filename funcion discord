@@ -1,0 +1,67 @@
+import discord
+from discord.ext import commands
+
+# =========================
+# CONFIGURACIÓN
+# =========================
+
+TOKEN = "PONÉ_TU_TOKEN_ACÁ"
+
+intents = discord.Intents.default()
+intents.message_content = True
+intents.messages = True
+
+bot = commands.Bot(command_prefix="!", intents=intents)
+
+# Guarda quién está respondiendo al "name"
+esperando_nombre = set()
+
+
+# =========================
+# CUANDO EL BOT SE CONECTA
+# =========================
+
+@bot.event
+async def on_ready():
+    print(f"Bot conectado como {bot.user}")
+
+
+# =========================
+# MENSAJES
+# =========================
+
+@bot.event
+async def on_message(message):
+
+    # Ignorar mensajes del propio bot
+    if message.author == bot.user:
+        return
+
+    texto = message.content.lower().strip()
+
+    # Si escribe "hella"
+    if texto == "hella":
+        esperando_nombre.add(message.author.id)
+
+        await message.author.send("name")
+        return
+
+    # Si está respondiendo el nombre
+    if message.author.id in esperando_nombre:
+
+        nombre = message.content.strip()
+
+        esperando_nombre.remove(message.author.id)
+
+        await message.author.send(
+            f"Hola {nombre}! 👋"
+        )
+
+        return
+
+
+# =========================
+# INICIAR BOT
+# =========================
+
+bot.run("")
